@@ -1,0 +1,25 @@
+{
+  "gebaeude": 16,
+  "kacheln": 4,
+  "groesse_kb": 23.0,
+  "dachflaechen": 31,
+  "dachflaeche_m2": 4067.8,
+  "grundflaeche_m2": 3650.5,
+  "hoehe_min_m": 4.8,
+  "hoehe_max_m": 21.5,
+  "hoehe_mittel_m": 11.99,
+  "volumen_m3": 45285.9,
+  "gebaeude_mit_volumen": 15,
+  "gebaeude_ok": 13,
+  "gebaeude_fehler": 3,
+  "dachtypen": {
+    "Satteldach": 6,
+    "Flachdach": 4,
+    "Walmdach": 3,
+    "Pultdach": 2,
+    "fehlt": 1
+  },
+  "zentrum_lon": 7.021706,
+  "zentrum_lat": 51.451942,
+  "hoehenversatz_m": -74.2
+}

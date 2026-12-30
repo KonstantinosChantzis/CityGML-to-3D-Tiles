@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CityGML → 3D Tiles · CesiumJS Viewer</title>
+  <script src="https://cdn.jsdelivr.net/npm/cesium@1.123.0/Build/Cesium/Cesium.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/cesium@1.123.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+  <style>
+    html, body, #map { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+    .panel { position: absolute; background: rgba(255,255,255,0.95); border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.18); padding: 12px 14px; color: #1F2A37; font-size: 13px; }
+    #ctrl { top: 12px; left: 12px; width: 250px; }
+    #ctrl h1 { font-size: 15px; margin: 0 0 2px; color: #1F3864; }
+    #ctrl .sub { color: #5B6B7F; margin-bottom: 10px; }
+    #ctrl label { display: block; margin: 4px 0; cursor: pointer; }
+    #legend { margin-top: 10px; }
+    .lg { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+    .sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+    #info { bottom: 30px; left: 12px; width: 280px; display: none; }
+    #info table { border-collapse: collapse; width: 100%; }
+    #info td { padding: 2px 4px; border-bottom: 1px solid #E5E9F0; }
+    #info td:first-child { color: #5B6B7F; }
+    #lang { position: absolute; top: 9px; right: 56px; }
+    button { border: 1px solid #1F3864; background: #fff; color: #1F3864; border-radius: 6px; padding: 4px 10px;
+      cursor: pointer; }
+  </style>
+</head>
+<body>
+<div id="map"></div>
+<div id="ctrl" class="panel">
+  <h1 id="t_title"></h1>
+  <div class="sub" id="t_sub"></div>
+  <b id="t_color"></b>
+  <label><input type="radio" name="mode" value="height" checked> <span id="t_height"></span></label>
+  <label><input type="radio" name="mode" value="roof"> <span id="t_roof"></span></label>
+  <label><input type="radio" name="mode" value="status"> <span id="t_status"></span></label>
+  <div id="legend"></div>
+</div>
+<div id="info" class="panel"></div>
+<button id="lang">EN</button>
+<script>
+  // Pfad zum Tileset (relativ zum Viewer); über ?tileset=… änderbar
+  const params = new URLSearchParams(location.search);
+  const TILESET = params.get("tileset") || "../results/3dtiles/tileset.json";
+  let lang = (params.get("lang") || (navigator.language || "de")).startsWith("de") ? "de" : "en";
+
+  const T = {
+    de: { title: "3D-Stadtmodell LoD2", sub: "CityGML → Cesium 3D Tiles", color: "Einfärben nach",
+          height: "Gebäudehöhe", roof: "Dachtyp", status: "Prüfstatus", btn: "EN",
+          fields: { gml_id: "Gebäude-ID", dachtyp: "Dachtyp", hoehe_berechnet_m: "Höhe berechnet (m)",
+                    hoehe_attribut_m: "measuredHeight (m)", grundflaeche_m2: "Grundfläche (m²)",
+                    dachflaeche_m2: "Dachfläche (m²)", dachneigung_mittel_grad: "Dachneigung (°)",
+                    volumen_m3: "Volumen (m³)", status: "Prüfstatus" },
+          ok: "OK", err: "Prüfhinweis", na: "–" },
+    en: { title: "3D city model LoD2", sub: "CityGML → Cesium 3D Tiles", color: "Colour by",
+          height: "Building height", roof: "Roof type", status: "Check status", btn: "DE",
+          fields: { gml_id: "Building ID", roof_type: "Roof type", hoehe_berechnet_m: "Computed height (m)",
+                    hoehe_attribut_m: "measuredHeight (m)", grundflaeche_m2: "Footprint (m²)",
+                    dachflaeche_m2: "Roof area (m²)", dachneigung_mittel_grad: "Roof pitch (°)",
+                    volumen_m3: "Volume (m³)", status: "Check status" },
+          ok: "OK", err: "Finding", na: "–" }
+  };
+  const HEIGHT_CLASSES = [[18, "#7A1F3D", "≥ 18 m"], [12, "#C2410C", "12–18 m"], [8, "#F59E0B", "8–12 m"],
+                          [0, "#FDE68A", "< 8 m"]];
+  const ROOFS = [["Flachdach", "Flat roof", "#2563EB"], ["Satteldach", "Gable roof", "#DC2626"],
+                 ["Walmdach", "Hip roof", "#059669"], ["Pultdach", "Shed roof", "#D97706"],
+                 ["fehlt", "missing", "#6B7280"]];
+
+  Cesium.Ion.defaultAccessToken = undefined;
+  const viewer = new Cesium.Viewer("map", {
+    baseLayer: new Cesium.ImageryLayer(new Cesium.OpenStreetMapImageryProvider({
+      url: "https://tile.openstreetmap.org/" })),
+    baseLayerPicker: false, geocoder: false, timeline: false, animation: false, homeButton: true,
+    sceneModePicker: false, navigationHelpButton: false, infoBox: false, selectionIndicator: false,
+    fullscreenButton: false
+  });
+  viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#E8ECEF");
+  viewer.clock.currentTime = Cesium.JulianDate.fromIso8601("2026-06-21T10:30:00Z");
+  viewer.clock.shouldAnimate = false;
+
+  let tileset;
+  function styleFor(mode) {
+    if (mode === "height") {
+      return new Cesium.Cesium3DTileStyle({ color: { conditions:
+        HEIGHT_CLASSES.map(c => ["${hoehe_berechnet_m} >= " + c[0], "color('" + c[1] + "')"]) } });
+    }
+    if (mode === "roof") {
+      return new Cesium.Cesium3DTileStyle({ color: { conditions:
+        ROOFS.map(r => ["${dachtyp} === '" + r[0] + "'", "color('" + r[2] + "')"]).concat([["true", "color('#9CA3AF')"]]) } });
+    }
+    return new Cesium.Cesium3DTileStyle({ color: { conditions: [
+      ["${status} === 'Fehler'", "color('#DC2626')"], ["true", "color('#16A34A')"]] } });
+  }
+  function legend(mode) {
+    let rows = [];
+    if (mode === "height") rows = HEIGHT_CLASSES.map(c => [c[1], c[2]]);
+    if (mode === "roof") rows = ROOFS.map(r => [r[2], lang === "de" ? r[0] : r[1]]);
+    if (mode === "status") rows = [["#16A34A", T[lang].ok], ["#DC2626", T[lang].err]];
+    document.getElementById("legend").innerHTML = rows.map(r =>
+      `<div class="lg"><span class="sw" style="background:${r[0]}"></span>${r[1]}</div>`).join("");
+  }
+  function mode() { return document.querySelector("input[name=mode]:checked").value; }
+  function applyMode() {
+    if (tileset) tileset.style = styleFor(mode());
+    legend(mode());
+  }
+  function texts() {
+    for (const k of ["title", "sub", "color", "height", "roof", "status"]) {
+      document.getElementById("t_" + k).textContent = T[lang][k];
+    }
+    document.getElementById("lang").textContent = T[lang].btn;
+    document.documentElement.lang = lang;
+    legend(mode());
+  }
+  document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", applyMode));
+  document.getElementById("lang").addEventListener("click", () => {
+    lang = lang === "de" ? "en" : "de"; texts(); document.getElementById("info").style.display = "none";
+  });
+
+  const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
+  handler.setInputAction(click => {
+    const f = viewer.scene.pick(click.position);
+    const box = document.getElementById("info");
+    if (!(f instanceof Cesium.Cesium3DTileFeature)) { box.style.display = "none"; return; }
+    const rows = Object.entries(T[lang].fields).map(([k, label]) => {
+      let v = f.getProperty(k);
+      if (k === "status") v = v === "Fehler" ? T[lang].err : T[lang].ok;
+      if (v === undefined || v === null) v = T[lang].na;
+      return `<tr><td>${label}</td><td><b>${v}</b></td></tr>`;
+    }).join("");
+    box.innerHTML = `<table>${rows}</table>`;
+    box.style.display = "block";
+  }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+  texts();
+  Cesium.Cesium3DTileset.fromUrl(TILESET).then(ts => {
+    tileset = ts;
+    ts.colorBlendMode = Cesium.Cesium3DTileColorBlendMode.MIX;
+    ts.colorBlendAmount = 0.55;
+    viewer.scene.primitives.add(ts);
+    applyMode();
+    const bs = ts.boundingSphere;
+    viewer.camera.flyToBoundingSphere(bs, { duration: 0,
+      offset: new Cesium.HeadingPitchRange(Cesium.Math.toRadians(20), Cesium.Math.toRadians(-42), bs.radius * 2.9) });
+    // Licht aus Blickrichtung und von oben: Dächer und sichtbare Wände gut ausgeleuchtet
+    const light = new Cesium.DirectionalLight({ direction: viewer.scene.camera.directionWC, intensity: 2.2 });
+    viewer.scene.light = light;
+    const down = new Cesium.Cartesian3(), dir = new Cesium.Cartesian3();
+    viewer.scene.preRender.addEventListener(() => {
+      Cesium.Ellipsoid.WGS84.geodeticSurfaceNormal(bs.center, down);
+      Cesium.Cartesian3.multiplyByScalar(down, -1.1, down);
+      Cesium.Cartesian3.add(viewer.scene.camera.directionWC, down, dir);
+      Cesium.Cartesian3.normalize(dir, light.direction);
+    });
+    window.tilesetReady = true;
+  });
+</script>
+</body>
+</html>

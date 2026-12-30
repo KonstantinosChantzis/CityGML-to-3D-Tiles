@@ -1,0 +1,17 @@
+﻿gml_id;name;funktion;funktion_name;dachtyp_code;dachtyp;roof_type;geschosse;gelaende_z;first_z;hoehe_berechnet_m;hoehe_attribut_m;grundflaeche_m2;dachflaeche_m2;dachflaeche_projiziert_m2;wandflaeche_m2;dachneigung_mittel_grad;anzahl_dachflaechen;anzahl_flaechen;huelle_geschlossen;volumen_m3;status;pruefhinweise
+DENW_FIKTIV_B01;B01 (fiktiv);31001_1000;Wohngebäude;3100;Satteldach;Gable roof;2;74.2;84.4;10.2;10.2;140.0;179.28;139.99;337.6;38.7;2;7;ja;1148.0;OK;
+DENW_FIKTIV_B02;B02 (fiktiv);31001_1000;Wohngebäude;3100;Satteldach;Gable roof;2;74.6;84.1;9.5;9.5;107.99;136.81;107.99;283.49;37.9;2;7;ja;836.9;OK;
+DENW_FIKTIV_B03;B03 (fiktiv);31001_1000;Wohngebäude;3200;Walmdach;Hip roof;3;75.0;88.5;13.5;13.5;176.01;227.41;176.01;486.02;39.3;4;9;ja;1889.4;OK;
+DENW_FIKTIV_B04;B04 (fiktiv);31001_2000;Wirtschaft/Gewerbe;1000;Flachdach;Flat roof;4;74.4;86.9;12.5;12.5;308.0;308.0;308.0;899.99;0.0;1;6;ja;3850.0;OK;
+DENW_FIKTIV_B05;B05 (fiktiv);31001_2000;Wirtschaft/Gewerbe;1000;Flachdach;Flat roof;2;75.3;83.3;8.0;8.0;540.0;540.0;540.0;768.0;0.0;1;6;ja;4320.0;OK;
+DENW_FIKTIV_B06;B06 (fiktiv);31001_1000;Wohngebäude;2100;Pultdach;Shed roof;1;75.8;84.8;9.0;9.0;123.5;130.32;123.5;333.0;18.6;1;6;ja;913.9;OK;
+DENW_FIKTIV_B07;B07 (fiktiv);31001_1000;Wohngebäude;3100;Satteldach;Gable roof;2;76.0;86.7;10.7;13.7;150.0;195.9;150.0;367.0;40.0;2;7;ja;1290.0;Fehler;Höhe weicht ab +3.00 m
+DENW_FIKTIV_B08;B08 (fiktiv);31001_3000;Öffentliche Zwecke;1000;Flachdach;Flat roof;5;76.4;91.9;15.5;15.5;216.0;216.0;216.0;930.0;0.0;1;6;ja;3348.0;OK;
+DENW_FIKTIV_B09;B09 (fiktiv);31001_1000;Wohngebäude;3200;Walmdach;Hip roof;3;76.9;91.4;14.5;14.5;240.0;312.41;240.0;608.01;39.8;4;9;ja;2760.0;OK;
+DENW_FIKTIV_B10;B10 (fiktiv);31001_1000;Wohngebäude;3100;Satteldach;Gable roof;2;77.2;87.0;9.8;9.8;102.01;136.84;102.01;278.31;41.8;2;7;ja;805.9;OK;
+DENW_FIKTIV_B11;B11 (fiktiv);31001_2000;Wirtschaft/Gewerbe;2100;Pultdach;Shed roof;1;76.8;81.6;4.8;4.8;88.01;89.75;88.01;152.01;11.3;1;6;ja;352.0;OK;
+DENW_FIKTIV_B12;B12 (fiktiv);31001_1000;Wohngebäude;;fehlt;missing;6;77.5;95.5;18.0;18.0;375.0;375.0;375.0;1440.01;0.0;1;6;ja;6750.1;Fehler;Dachtyp fehlt
+DENW_FIKTIV_B13;B13 (fiktiv);31001_1000;Wohngebäude;3100;Satteldach;Gable roof;2;77.6;88.4;10.8;10.8;140.0;186.48;139.99;351.2;41.3;2;7;ja;1204.0;OK;
+DENW_FIKTIV_B14;B14 (fiktiv);31001_1000;Wohngebäude;3200;Walmdach;Hip roof;3;78.1;91.9;13.8;13.8;187.0;243.78;187.0;515.2;39.9;4;9;ja;2057.7;OK;
+DENW_FIKTIV_B15;B15 (fiktiv);31001_1000;Wohngebäude;3100;Satteldach;Gable roof;2;78.0;87.7;9.7;9.7;116.99;149.83;116.99;229.7;38.7;2;6;nein;;Fehler;Hülle nicht geschlossen Volumen nicht berechnet
+DENW_FIKTIV_B16;B16 (fiktiv);31001_2000;Wirtschaft/Gewerbe;1000;Flachdach;Flat roof;7;78.6;100.1;21.5;21.5;640.0;640.0;640.0;2408.0;0.0;1;6;ja;13760.0;OK;
